@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>استوديو الراديو والطائرات والصوت</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --content: #101726;
+      --card: #151e31;
+      --border: #26324d;
+      --fg: #eef2ff;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-fg: #04121f;
+      --secondary: #1e293b;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    html.light {
+      --bg: #f1f5f9;
+      --content: #e2e8f0;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #0284c7;
+      --primary-fg: #ffffff;
+      --secondary: #e2e8f0;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .app { max-width: 960px; margin: 0 auto; padding: 10px 10px 28px; display: flex; flex-direction: column; gap: 10px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .subcard { background: var(--content); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .between { justify-content: space-between; }
+    .col { display: flex; flex-direction: column; gap: 8px; }
+    .mono { direction: ltr; unicode-bidi: isolate; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    .muted { color: var(--muted); }
+    .small { font-size: 12px; }
+    .bold { font-weight: 700; }
+    .hidden { display: none !important; }
+    .title-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: var(--primary); color: var(--primary-fg);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    h1 { font-size: 16px; margin: 0; font-weight: 700; }
+    h2 { font-size: 14px; margin: 0; font-weight: 700; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: var(--secondary); color: var(--fg); border: 1px solid var(--border);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warning); }
+    .notice {
+      background: var(--content); border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 10px; font-size: 12px; color: var(--muted);
+    }
+    .notice strong { color: var(--fg); }
+    .tabs {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    button, select, input, textarea {
+      font-family: inherit; font-size: 13px; color: var(--fg);
+    }
+    .btn {
+      border: 1px solid var(--border); background: var(--content); color: var(--fg);
+      border-radius: 10px; padding: 8px 12px; font-weight: 600; cursor: pointer;
+      white-space: nowrap; transition: opacity 120ms, background 120ms;
+      min-height: 38px;
+    }
+    .btn:active { opacity: 0.78; }
+    .btn:disabled { opacity: 0.42; }
+    .btn-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .btn-danger { background: var(--error); color: #fff; border-color: var(--error); }
+    .btn-sm { padding: 6px 9px; font-size: 12px; min-height: 32px; border-radius: 8px; }
+    .tab-btn { flex: 0 0 auto; }
+    .tab-btn.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .field {
+      width: 100%; border: 1px solid var(--border); background: var(--content);
+      color: var(--fg); border-radius: 9px; padding: 8px 10px; font-size: 13px;
+    }
+    label.field-label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+    input[type="range"] { width: 100%; accent-color: var(--primary); height: 24px; }
+    .freq-big { font-size: 28px; font-weight: 800; color: var(--primary); letter-spacing: -0.5px; }
+    .meter { width: 100%; height: 9px; border-radius: 999px; background: var(--secondary); overflow: hidden; }
+    .meter > div { height: 100%; background: var(--success); transition: width 120ms; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (min-width: 720px) {
+      .grid-md-2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 10px; }
+    }
+    canvas { width: 100%; display: block; border-radius: 9px; border: 1px solid var(--border); background: var(--content); }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 460px; }
+    th, td { padding: 8px 6px; text-align: right; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    tr.selected { background: var(--secondary); }
+    .toast {
+      border: 1px solid var(--primary); background: var(--card); color: var(--fg);
+      border-radius: 10px; padding: 9px 12px; font-size: 12px; font-weight: 600;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .rec-card {
+      background: var(--content); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; display: flex; flex-direction: column; gap: 8px;
+    }
+    audio { width: 100%; height: 38px; }
+    .frames {
+      background: var(--content); border: 1px solid var(--border); border-radius: 9px;
+      padding: 8px; height: 130px; overflow-y: auto; font-size: 12px;
+    }
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .band-chip { padding: 6px 10px; border-radius: 8px; font-size: 12px; }
+    .band-chip.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .check-row {
+      display: flex; align-items: center; gap: 8px; padding: 9px 10px;
+      border-radius: 9px; border: 1px solid var(--border); background: var(--content);
+      font-size: 12px; cursor: pointer;
+    }
+    .check-row input { width: 17px; height: 17px; accent-color: var(--primary); }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <!-- Header -->
+    <header class="card col">
+      <div class="row between">
+        <div class="title-wrap">
+          <div class="logo" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <circle cx="12" cy="12" r="2"></circle>
+              <path d="M16.24 7.76a6 6 0 0 1 0 8.49"></path>
+              <path d="M7.76 16.24a6 6 0 0 1 0-8.49"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              <path d="M4.93 19.07a10 10 0 0 1 0-14.14"></path>
+            </svg>
+          </div>
+          <div>
+            <h1>استوديو إشارات الراديو والطائرات</h1>
+            <div class="small muted">محلل طيف SDR • رادار ADS-B • مسجل صوت محلي</div>
+          </div>
+        </div>
+        <div class="row">
+          <span class="badge"><span class="dot"></span>وضع محاكاة</span>
+          <button id="btnTheme" class="btn btn-sm" type="button">فاتح / داكن</button>
+          <button id="btnUsb" class="btn btn-sm" type="button">فحص RTL-SDR</button>
+        </div>
+      </div>
+
+      <div class="notice">
+        <strong>تنبيه قانوني وتقني:</strong> يعرض التطبيق إشارات الراديو العامة والطائرات (ADS-B / Airband) بوضع <strong>محاكاة</strong> للعرض والاختبار، ويدعم <strong>تسجيل الصوت الفعلي من الميكروفون بموافقة الأطراف</strong> واستيراد بيانات <span class="mono">dump1090</span>. لا يعترض التطبيق المكالمات الهاتفية الخاصة أو المشفّرة.
+      </div>
+
+      <nav class="tabs" role="tablist">
+        <button type="button" class="btn tab-btn active" data-tab="spectrum">الطيف والترددات</button>
+        <button type="button" class="btn tab-btn" data-tab="radar">رادار الطائرات</button>
+        <button type="button" class="btn tab-btn" data-tab="recorder">تسجيل الصوت</button>
+        <button type="button" class="btn tab-btn" data-tab="library">المكتبة والسجل (<span id="libCount" class="mono">0</span>)</button>
+      </nav>
+    </header>
+
+    <div id="toast" class="toast hidden" role="status">
+      <span id="toastText"></span>
+      <button id="toastClose" type="button" class="btn btn-sm">إغلاق</button>
+    </div>
+
+    <!-- TAB 1: SPECTRUM -->
+    <section id="tab-spectrum" class="col">
+      <div class="card col">
+        <div class="small muted bold">النطاق الترددي (Band)</div>
+        <div id="bandChips" class="chip-wrap"></div>
+
+        <div class="grid-md-2">
+          <div class="subcard col">
+            <div class="row between">
+              <div>
+                <div class="small muted">التردد الحالي</div>
+                <div class="row" style="align-items:baseline; gap:4px;">
+                  <span id="freqDisplay" class="freq-big mono">118.100</span>
+                  <span class="small muted mono">MHz</span>
+                </div>
+              </div>
+              <div style="text-align:left;">
+                <div class="small muted">شدة الإشارة</div>
+                <div id="sMeterText" class="mono bold" style="color:var(--success);">S7 (-68 dBm)</div>
+              </div>
+            </div>
+            <div class="meter"><div id="sMeterBar" style="width:62%;"></div></div>
+            <div class="row between small">
+              <span id="activeLabel" class="bold">برج المراقبة الجوية (محاكاة)</span>
+              <span id="snrText" class="mono muted">SNR: +18 dB</span>
+            </div>
+            <div class="chip-wrap">
+              <button type="button" class="btn btn-sm mono step-btn" data-step="-1">-1M</button>
+              <button type="button" class="btn btn-sm mono step-btn" data-step="-0.1">-100k</button>
+              <button type="button" class="btn btn-sm mono step-btn" data-step="-0.025">-25k</button>
+              <button type="button" class="btn btn-sm mono step-btn" data-step="0.025">+25k</button>
+              <button type="button" class="btn btn-sm mono step-btn" data-step="0.1">+100k</button>
+              <button type="button" class="btn btn-sm mono step-btn" data-step="1">+1M</button>
+            </div>
+          </div>
+
+          <div class="subcard col">
+            <div class="grid-2">
+              <label class="field-label">نمط التعديل
+                <select id="modSelect" class="field">
+                  <option value="AM">AM (طيران)</option>
+                  <option value="NFM">NFM (لاسلكي)</option>
+                  <option value="WFM">WFM (FM إذاعي)</option>
+                  <option value="USB">USB</option>
+                  <option value="LSB">LSB</option>
+                  <option value="ADS-B">ADS-B</option>
+                </select>
+              </label>
+              <label class="field-label">عرض المرشح
+                <select id="bwSelect" class="field mono">
+                  <option value="2.8">2.8 kHz</option>
+                  <option value="8" selected>8 kHz</option>
+                  <option value="12.5">12.5 kHz</option>
+                  <option value="25">25 kHz</option>
+                  <option value="200">200 kHz</option>
+                  <option value="2000">2 MHz</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="field-label">
+              <span class="row between"><span>كسب الاستقبال (RF Gain)</span><span id="gainVal" class="mono">34 dB</span></span>
+              <input id="gainSlider" type="range" min="0" max="50" value="34" />
+            </label>
+            <label class="field-label">
+              <span class="row between"><span>كتم الضوضاء (Squelch)</span><span id="sqVal" class="mono">-85 dBm</span></span>
+              <input id="sqSlider" type="range" min="-110" max="-40" value="-85" />
+            </label>
+
+            <div class="chip-wrap">
+              <button id="btnMonitor" type="button" class="btn btn-sm">صوت المراقبة</button>
+              <button id="btnScan" type="button" class="btn btn-sm">مسح تلقائي</button>
+              <button id="btnSaveFreq" type="button" class="btn btn-sm">حفظ التردد</button>
+              <button id="btnToRec" type="button" class="btn btn-sm btn-primary">إرسال للمسجل</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card col">
+        <div class="row between small">
+          <span class="bold">الطيف الترددي (FFT) ومخطط الشلال (Waterfall)</span>
+          <span id="spanText" class="mono muted">Span: 2.4 MHz</span>
+        </div>
+        <canvas id="specCanvas" style="height:175px;"></canvas>
+        <canvas id="wfCanvas" style="height:125px;"></canvas>
+        <div class="small muted">المس أي موضع على الطيف أو الشلال لضبط التردد مباشرة.</div>
+      </div>
+
+      <div class="grid-md-2">
+        <div class="card col">
+          <div class="row between"><h2>الإشارات المكتشفة</h2><span id="sigCount" class="small mono muted">0</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>التردد</th><th>النمط</th><th>الوصف</th><th>القوة</th><th>ضبط</th></tr></thead>
+              <tbody id="sigBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card col">
+          <div class="row between"><h2>الترددات المحفوظة</h2><button id="btnClearBm" type="button" class="btn btn-sm">مسح الكل</button></div>
+          <div id="bmList" class="col"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: RADAR -->
+    <section id="tab-radar" class="col hidden">
+      <div class="card row between">
+        <div class="row">
+          <select id="radarCenter" class="field" style="width:auto;">
+            <option value="algiers">الجزائر العاصمة</option>
+            <option value="oran">وهران</option>
+            <option value="constantine">قسنطينة</option>
+          </select>
+          <select id="radarRange" class="field mono" style="width:auto;">
+            <option value="100">100 km</option>
+            <option value="200" selected>200 km</option>
+            <option value="350">350 km</option>
+          </select>
+          <span id="radarBadge" class="badge mono">1090 MHz • SIM</span>
+        </div>
+        <div class="row">
+          <button id="btnRadarPause" type="button" class="btn btn-sm">إيقاف</button>
+          <button id="btnToggleJson" type="button" class="btn btn-sm btn-primary">استيراد dump1090</button>
+        </div>
+      </div>
+
+      <div id="jsonBox" class="card col hidden">
+        <div class="row between">
+          <span class="small bold">لصق محتوى <span class="mono">aircraft.json</span> من جهاز RTL-SDR</span>
+          <button id="btnResetSim" type="button" class="btn btn-sm">عودة للمحاكاة</button>
+        </div>
+        <textarea id="jsonInput" rows="4" class="field mono" placeholder='{"aircraft":[{"hex":"0a003a","flight":"DAH1024","lat":36.82,"lon":3.14,"alt_baro":18500,"gs":390,"track":42}]}'></textarea>
+        <button id="btnApplyJson" type="button" class="btn btn-primary">تحميل على الرادار</button>
+      </div>
+
+      <div class="grid-md-2">
+        <div class="card col" style="align-items:center;">
+          <div class="row between" style="width:100%;">
+            <span class="small bold">شاشة الرادار (المس طائرة لعرض تفاصيلها)</span>
+            <span id="acCount" class="small mono muted">0 tracks</span>
+          </div>
+          <canvas id="radarCanvas" style="max-width:420px; aspect-ratio:1/1;"></canvas>
+        </div>
+
+        <div class="col">
+          <div class="card col">
+            <div class="row between">
+              <div><div class="small muted">الرحلة</div><div id="selFlight" class="mono bold" style="font-size:19px;color:var(--primary);">—</div></div>
+              <div style="text-align:left;"><div class="small muted">ICAO24</div><div id="selHex" class="mono bold">—</div></div>
+            </div>
+            <div class="grid-2 small">
+              <div class="subcard"><div class="muted">الارتفاع</div><div id="selAlt" class="mono bold">—</div></div>
+              <div class="subcard"><div class="muted">السرعة</div><div id="selGs" class="mono bold">—</div></div>
+              <div class="subcard"><div class="muted">الاتجاه</div><div id="selTrk" class="mono bold">—</div></div>
+              <div class="subcard"><div class="muted">المسافة / RSSI</div><div id="selDist" class="mono bold">—</div></div>
+              <div class="subcard"><div class="muted">الطراز / المسار</div><div id="selType" class="bold">—</div></div>
+              <div class="subcard"><div class="muted">Squawk</div><div id="selSq" class="mono bold">—</div></div>
+            </div>
+            <div class="row between small">
+              <span id="selPos" class="mono muted">—</span>
+              <button id="btnLogAc" type="button" class="btn btn-sm">حفظ في السجل</button>
+            </div>
+          </div>
+
+          <div class="card col">
+            <div class="row between small"><span class="bold">إطارات ADS-B (DF17)</span><span class="mono muted">1090 MHz</span></div>
+            <div id="frameLog" class="frames mono"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card col">
+        <div class="row between">
+          <h2>قائمة الطائرات المرصودة</h2>
+          <input id="acSearch" type="text" class="field" style="max-width:210px;" placeholder="بحث برمز الرحلة أو ICAO..." />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>الرحلة</th><th>ICAO</th><th>الارتفاع</th><th>السرعة</th><th>الاتجاه</th><th>المسافة</th><th>Squawk</th></tr></thead>
+            <tbody id="acBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: RECORDER -->
+    <section id="tab-recorder" class="col hidden">
+      <div class="grid-md-2">
+        <div class="card col">
+          <div class="row between">
+            <div><h2>التقاط الصوت المحلي (بموافقة الأطراف)</h2><div class="small muted">ميكروفون الهاتف أو مدخل الصوت مع فلاتر كلام</div></div>
+            <div id="recTimer" class="mono bold subcard" style="font-size:18px;padding:6px 12px;">00:00</div>
+          </div>
+
+          <canvas id="audioCanvas" style="height:130px;"></canvas>
+          <div class="col" style="gap:4px;">
+            <div class="row between small muted"><span>مستوى الصوت</span><span id="lvlText" class="mono">-∞ dB</span></div>
+            <div class="meter"><div id="lvlBar" style="width:0%;background:var(--primary);"></div></div>
+          </div>
+
+          <label class="check-row"><input id="chkBandpass" type="checkbox" checked /><span>مرشح وضوح الكلام <span class="mono">(300–3400 Hz)</span></span></label>
+          <label class="check-row"><input id="chkHighpass" type="checkbox" checked /><span>مرشح تقليل الضوضاء المنخفضة <span class="mono">(&gt;80 Hz)</span></span></label>
+
+          <label class="field-label">
+            <span class="row between"><span>تضخيم الإشارة</span><span id="recGainVal" class="mono">1.0x</span></span>
+            <input id="recGain" type="range" min="0.2" max="3.0" step="0.1" value="1.0" />
+          </label>
+
+          <div class="chip-wrap">
+            <button id="btnRecStart" type="button" class="btn btn-primary">بدء التسجيل</button>
+            <button id="btnRecPause" type="button" class="btn" disabled>إيقاف مؤقت</button>
+            <button id="btnRecStop" type="button" class="btn btn-danger" disabled>إنهاء وحفظ</button>
+            <button id="btnDemoWav" type="button" class="btn">إنشاء عينة WAV تجريبية</button>
+          </div>
+
+          <div class="row between small muted" style="border-top:1px solid var(--border); padding-top:8px;">
+            <span>استيراد ملف صوتي من الهاتف:</span>
+            <label class="btn btn-sm" style="cursor:pointer;">
+              اختيار ملف
+              <input id="fileInput" type="file" accept="audio/*" style="display:none;" />
+            </label>
+          </div>
+        </div>
+
+        <div class="card col">
+          <h2>وسم وبيانات التسجيل</h2>
+          <label class="field-label">عنوان التسجيل
+            <input id="recTitle" type="text" class="field" placeholder="مثال: ملاحظة صوتية أو مراقبة برج المطار" />
+          </label>
+          <div class="grid-2">
+            <label class="field-label">التردد (MHz)
+              <input id="recFreq" type="text" class="field mono" value="118.100" />
+            </label>
+            <label class="field-label">النمط
+              <select id="recMode" class="field">
+                <option value="LOCAL">ميكروفون / محلي</option>
+                <option value="AM">AM — طيران</option>
+                <option value="NFM">NFM — لاسلكي</option>
+                <option value="WFM">WFM — FM</option>
+              </select>
+            </label>
+          </div>
+          <label class="field-label">التصنيف
+            <select id="recCat" class="field">
+              <option value="مكالمة محلية">مكالمة / اجتماع محلي (بموافقة)</option>
+              <option value="طيران">طيران (Airband)</option>
+              <option value="راديو عام">راديو عام / هواة</option>
+              <option value="ملاحظة">ملاحظة صوتية</option>
+            </select>
+          </label>
+          <label class="field-label">ملاحظات
+            <textarea id="recNotes" rows="3" class="field" placeholder="رمز الطائرة أو جودة الإشارة..."></textarea>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: LIBRARY -->
+    <section id="tab-library" class="col hidden">
+      <div class="card col">
+        <div class="row between">
+          <h2>مكتبة التسجيلات</h2>
+          <div class="row">
+            <input id="libSearch" type="text" class="field" style="max-width:170px;" placeholder="بحث..." />
+            <select id="libCat" class="field" style="width:auto;">
+              <option value="all">الكل</option>
+              <option value="مكالمة محلية">مكالمة محلية</option>
+              <option value="طيران">طيران</option>
+              <option value="راديو عام">راديو عام</option>
+              <option value="ملاحظة">ملاحظة</option>
+            </select>
+          </div>
+        </div>
+        <div id="recList" class="col"></div>
+      </div>
+
+      <div class="card col">
+        <div class="row between">
+          <h2>سجل الرصد والترددات</h2>
+          <div class="row">
+            <button id="btnExpCsv" type="button" class="btn btn-sm">تصدير CSV</button>
+            <button id="btnExpJson" type="button" class="btn btn-sm btn-primary">تصدير JSON</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>الوقت</th><th>النوع</th><th>المرجع</th><th>التفاصيل</th></tr></thead>
+            <tbody id="logBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (() => {
+      const hasBridge = () => typeof window.AndroidBridge === 'object' && window.AndroidBridge !== null;
+
+      function palette() {
+        const light = document.documentElement.classList.contains('light');
+        const cs = getComputedStyle(document.documentElement);
+        const v = (k, d) => (cs.getPropertyValue(k) || '').trim() || d;
+        return {
+          light,
+          content: v('--content', light ? '#e2e8f0' : '#101726'),
+          border: v('--border', light ? '#cbd5e1' : '#26324d'),
+          fg: v('--fg', light ? '#0f172a' : '#eef2ff'),
+          muted: v('--muted', light ? '#475569' : '#94a3b8'),
+          primary: v('--primary', light ? '#0284c7' : '#38bdf8'),
+          success: v('--success', light ? '#16a34a' : '#22c55e'),
+          warning: v('--warning', light ? '#d97706' : '#f59e0b'),
+          error: v('--error', light ? '#dc2626' : '#ef4444'),
+        };
+      }
+
+      const toastEl = document.getElementById('toast');
+      const toastText = document.getElementById('toastText');
+      let toastTimer = null;
+      function toast(msg, kind = 'info') {
+        const p = palette();
+        toastText.textContent = msg;
+        toastEl.style.borderColor = kind === 'error' ? p.error : kind === 'success' ? p.success : kind === 'warning' ? p.warning : p.primary;
+        toastEl.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 5000);
+        if (hasBridge() && typeof window.AndroidBridge.showToast === 'function') {
+          window.AndroidBridge.showToast(msg);
+        }
+      }
+      document.getElementById('toastClose').addEventListener('click', () => toastEl.classList.add('hidden'));
+
+      document.getElementById('btnTheme').addEventListener('click', () => {
+        document.documentElement.classList.toggle('light');
+        drawSpectrum(); drawRadar(); drawAudio();
+      });
+
+      document.getElementById('btnUsb').addEventListener('click', () => {
+        if (hasBridge() && typeof window.AndroidBridge.checkRtlSdr === 'function') {
+          try {
+            const res = JSON.parse(window.AndroidBridge.checkRtlSdr());
+            if (res.found) {
+              toast(`تم اكتشاف جهاز RTL-SDR متصل: ${res.devices.join('، ')}`, 'success');
+              addLog('USB', 'RTL-SDR', res.devices.join(', '));
+            } else {
+              toast(`لا يوجد جهاز RTL-SDR متصل عبر OTG حالياً (${res.totalUsb} جهاز USB متصل). يعمل التطبيق في وضع المحاكاة.`, 'warning');
+            }
+          } catch (e) {
+            toast('تعذّر قراءة قائمة أجهزة USB.', 'error');
+          }
+          return;
+        }
+        toast('فحص USB المباشر متاح عند تشغيل التطبيق كملف APK على هاتف Android يدعم OTG.', 'info');
+      });
+
+      const BANDS = [
+        { id: 'airband', name: 'طيران Airband', min: 118, max: 137, def: 118.1, mod: 'AM', bw: '8', span: 2.4, signals: [
+          { freq: 118.100, bw: 0.025, power: 46, mod: 'AM', label: 'برج المراقبة (محاكاة Tower)' },
+          { freq: 118.450, bw: 0.025, power: 35, mod: 'AM', label: 'الاقتراب (Approach)' },
+          { freq: 121.500, bw: 0.025, power: 22, mod: 'AM', label: 'الطوارئ الدولي (Guard)' },
+          { freq: 121.900, bw: 0.025, power: 41, mod: 'AM', label: 'المراقبة الأرضية (Ground)' },
+          { freq: 127.800, bw: 0.025, power: 49, mod: 'AM', label: 'نشرة الأرصاد (ATIS)' },
+        ]},
+        { id: 'fm', name: 'إذاعة FM', min: 88, max: 108, def: 94.7, mod: 'WFM', bw: '200', span: 4.0, signals: [
+          { freq: 88.200, bw: 0.18, power: 54, mod: 'WFM', label: 'محطة إذاعية عامة' },
+          { freq: 91.500, bw: 0.18, power: 50, mod: 'WFM', label: 'محطة إخبارية' },
+          { freq: 94.700, bw: 0.18, power: 58, mod: 'WFM', label: 'إذاعة ثقافية FM' },
+          { freq: 101.200, bw: 0.18, power: 52, mod: 'WFM', label: 'إذاعة محلية' },
+        ]},
+        { id: 'marine', name: 'بحرية VHF', min: 156, max: 162, def: 156.8, mod: 'NFM', bw: '25', span: 2.0, signals: [
+          { freq: 156.300, bw: 0.02, power: 33, mod: 'NFM', label: 'CH06 بين السفن' },
+          { freq: 156.600, bw: 0.02, power: 40, mod: 'NFM', label: 'CH12 الميناء' },
+          { freq: 156.800, bw: 0.02, power: 51, mod: 'NFM', label: 'CH16 نداء وطوارئ' },
+          { freq: 161.975, bw: 0.025, power: 44, mod: 'NFM', label: 'AIS1 تعقب السفن' },
+        ]},
+        { id: 'ham2m', name: 'هواة 2m', min: 144, max: 146, def: 145.5, mod: 'NFM', bw: '12.5', span: 2.0, signals: [
+          { freq: 144.800, bw: 0.02, power: 42, mod: 'NFM', label: 'APRS موقع رقمي' },
+          { freq: 145.500, bw: 0.02, power: 46, mod: 'NFM', label: 'نداء رئيسي FM' },
+          { freq: 145.700, bw: 0.02, power: 38, mod: 'NFM', label: 'مكرر إشارة' },
+        ]},
+        { id: 'ham70cm', name: 'هواة 70cm', min: 430, max: 440, def: 433.5, mod: 'NFM', bw: '12.5', span: 2.4, signals: [
+          { freq: 433.500, bw: 0.02, power: 43, mod: 'NFM', label: 'نداء 70cm FM' },
+          { freq: 433.920, bw: 0.05, power: 36, mod: 'AM', label: 'حساسات ISM' },
+          { freq: 438.500, bw: 0.02, power: 39, mod: 'NFM', label: 'مكرر 70cm' },
+        ]},
+        { id: 'adsb', name: 'طائرات ADS-B', min: 1089, max: 1091, def: 1090.0, mod: 'ADS-B', bw: '2000', span: 2.0, signals: [
+          { freq: 1090.000, bw: 0.35, power: 56, mod: 'ADS-B', label: 'نبضات Mode-S / ADS-B' },
+        ]}
+      ];
+
+      const loadStore = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } };
+      const saveStore = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+      const state = {
+        tab: 'spectrum',
+        band: BANDS[0],
+        freq: BANDS[0].def,
+        mod: BANDS[0].mod,
+        bw: BANDS[0].bw,
+        gain: 34,
+        sq: -85,
+        autoScan: false,
+        scanDir: 1,
+        monitorOn: false,
+        bookmarks: loadStore('rs_bm_v1', [
+          { freq: 118.1, mod: 'AM', label: 'برج المراقبة (محاكاة)' },
+          { freq: 156.8, mod: 'NFM', label: 'نداء بحري CH16' },
+          { freq: 1090.0, mod: 'ADS-B', label: 'طائرات ADS-B' },
+        ]),
+        logs: loadStore('rs_log_v1', [
+          { time: new Date().toLocaleTimeString('ar-DZ'), kind: 'نظام', ref: 'APP', detail: 'تم تشغيل تطبيق Android في وضع المحاكاة' }
+        ]),
+        recordings: [],
+        center: { lat: 36.7538, lon: 3.0588 },
+        rangeKm: 200,
+        radarPaused: false,
+        radarReal: false,
+        aircraft: [],
+        selIcao: null,
+        frames: [],
+      };
+
+      const CENTERS = {
+        algiers: { lat: 36.7538, lon: 3.0588 },
+        oran: { lat: 35.6976, lon: -0.6337 },
+        constantine: { lat: 36.3650, lon: 6.6147 },
+      };
+
+      function addLog(kind, ref, detail) {
+        state.logs.unshift({ time: new Date().toLocaleTimeString('ar-DZ'), kind, ref, detail });
+        if (state.logs.length > 150) state.logs.pop();
+        saveStore('rs_log_v1', state.logs);
+        renderLogs();
+      }
+
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.tab = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+          ['spectrum', 'radar', 'recorder', 'library'].forEach(id => {
+            document.getElementById('tab-' + id).classList.toggle('hidden', id !== state.tab);
+          });
+          if (state.tab === 'spectrum') resizeSpec();
+          if (state.tab === 'radar') resizeRadar();
+          if (state.tab === 'recorder') resizeAudio();
+          if (state.tab === 'library') { renderRecs(); renderLogs(); }
+        });
+      });
+
+      // Bands & Tuner
+      function renderBands() {
+        const box = document.getElementById('bandChips');
+        box.innerHTML = '';
+        BANDS.forEach(b => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn band-chip' + (b.id === state.band.id ? ' active' : '');
+          btn.textContent = b.name;
+          btn.addEventListener('click', () => {
+            state.band = b; state.freq = b.def; state.mod = b.mod; state.bw = b.bw;
+            document.getElementById('modSelect').value = b.mod;
+            document.getElementById('bwSelect').value = b.bw;
+            document.getElementById('spanText').textContent = `Span: ${b.span.toFixed(1)} MHz`;
+            renderBands(); updateTuner(); renderSignals();
+          });
+          box.appendChild(btn);
+        });
+      }
+
+      function nearestSig(f) {
+        let best = null, minD = Infinity;
+        for (const s of state.band.signals) {
+          const d = Math.abs(s.freq - f);
+          if (d < minD) { minD = d; best = { ...s, diff: d }; }
+        }
+        return best;
+      }
+
+      function updateTuner() {
+        document.getElementById('freqDisplay').textContent = state.freq.toFixed(3);
+        document.getElementById('recFreq').value = state.freq.toFixed(3);
+        const n = nearestSig(state.freq);
+        document.getElementById('activeLabel').textContent = (n && n.diff <= Math.max(n.bw * 0.85, 0.04)) ? n.label : `ضوضاء خلفية (${state.band.name})`;
+      }
+
+      document.querySelectorAll('.step-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.freq = Math.min(state.band.max, Math.max(state.band.min, state.freq + parseFloat(btn.dataset.step)));
+          updateTuner();
+        });
+      });
+      document.getElementById('modSelect').addEventListener('change', e => state.mod = e.target.value);
+      document.getElementById('bwSelect').addEventListener('change', e => state.bw = e.target.value);
+      document.getElementById('gainSlider').addEventListener('input', e => {
+        state.gain = +e.target.value; document.getElementById('gainVal').textContent = state.gain + ' dB';
+      });
+      document.getElementById('sqSlider').addEventListener('input', e => {
+        state.sq = +e.target.value; document.getElementById('sqVal').textContent = state.sq + ' dBm';
+      });
+
+      function renderSignals() {
+        const tb = document.getElementById('sigBody');
+        document.getElementById('sigCount').textContent = state.band.signals.length;
+        tb.innerHTML = '';
+        state.band.signals.forEach(s => {
+          const dbm = Math.round(-108 + s.power + (state.gain - 30) * 0.4);
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td class="mono bold" style="color:var(--primary);">${s.freq.toFixed(3)}</td><td class="mono">${s.mod}</td><td>${s.label}</td><td class="mono" style="color:var(--success);">${dbm} dBm</td><td><button type="button" class="btn btn-sm">ضبط</button></td>`;
+          tr.querySelector('button').addEventListener('click', () => {
+            state.freq = s.freq; state.mod = s.mod; document.getElementById('modSelect').value = s.mod; updateTuner();
+          });
+          tb.appendChild(tr);
+        });
+      }
+
+      function renderBookmarks() {
+        const el = document.getElementById('bmList');
+        el.innerHTML = '';
+        if (!state.bookmarks.length) { el.innerHTML = '<div class="small muted">لا توجد ترددات محفوظة.</div>'; return; }
+        state.bookmarks.forEach((bm, i) => {
+          const row = document.createElement('div');
+          row.className = 'subcard row between';
+          row.innerHTML = `<button type="button" style="background:none;border:0;text-align:right;color:var(--fg);flex:1;cursor:pointer;"><div class="mono bold" style="color:var(--primary);">${Number(bm.freq).toFixed(3)} MHz <span class="muted">${bm.mod}</span></div><div class="small muted">${bm.label}</div></button><button type="button" class="btn btn-sm" style="color:var(--error);">✕</button>`;
+          const [go, del] = row.querySelectorAll('button');
+          go.addEventListener('click', () => {
+            const mb = BANDS.find(b => bm.freq >= b.min && bm.freq <= b.max);
+            if (mb) { state.band = mb; renderBands(); }
+            state.freq = bm.freq; state.mod = bm.mod; document.getElementById('modSelect').value = bm.mod; updateTuner(); renderSignals();
+          });
+          del.addEventListener('click', () => {
+            state.bookmarks.splice(i, 1); saveStore('rs_bm_v1', state.bookmarks); renderBookmarks();
+          });
+          el.appendChild(row);
+        });
+      }
+
+      document.getElementById('btnSaveFreq').addEventListener('click', () => {
+        const n = nearestSig(state.freq);
+        const label = (n && n.diff <= 0.08) ? n.label : `تردد مرصود (${state.band.name})`;
+        state.bookmarks.unshift({ freq: +state.freq.toFixed(3), mod: state.mod, label });
+        saveStore('rs_bm_v1', state.bookmarks);
+        renderBookmarks();
+        addLog('تردد', `${state.freq.toFixed(3)} MHz`, `${state.mod} • ${label}`);
+        toast(`تم حفظ التردد ${state.freq.toFixed(3)} MHz`, 'success');
+      });
+      document.getElementById('btnClearBm').addEventListener('click', () => {
+        state.bookmarks = []; saveStore('rs_bm_v1', state.bookmarks); renderBookmarks();
+      });
+      document.getElementById('btnScan').addEventListener('click', e => {
+        state.autoScan = !state.autoScan;
+        e.currentTarget.textContent = state.autoScan ? 'إيقاف المسح' : 'مسح تلقائي';
+        e.currentTarget.classList.toggle('btn-primary', state.autoScan);
+      });
+      document.getElementById('btnToRec').addEventListener('click', () => {
+        document.getElementById('recTitle').value = document.getElementById('activeLabel').textContent;
+        document.getElementById('recFreq').value = state.freq.toFixed(3);
+        document.querySelector('[data-tab="recorder"]').click();
+      });
+
+      // Audio Monitor
+      let monCtx = null, monGain = null, monTone = null, monToneG = null;
+      document.getElementById('btnMonitor').addEventListener('click', e => {
+        if (!state.monitorOn) {
+          try {
+            monCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const buf = monCtx.createBuffer(1, monCtx.sampleRate * 2, monCtx.sampleRate);
+            const ch = buf.getChannelData(0);
+            for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+            const ns = monCtx.createBufferSource(); ns.buffer = buf; ns.loop = true;
+            const bp = monCtx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1100; bp.Q.value = 0.8;
+            monGain = monCtx.createGain(); monGain.gain.value = 0.02;
+            monTone = monCtx.createOscillator(); monTone.frequency.value = 720;
+            monToneG = monCtx.createGain(); monToneG.gain.value = 0;
+            ns.connect(bp); bp.connect(monGain); monGain.connect(monCtx.destination);
+            monTone.connect(monToneG); monToneG.connect(monCtx.destination);
+            ns.start(); monTone.start();
+            state.monitorOn = true;
+            e.currentTarget.textContent = 'إيقاف الصوت'; e.currentTarget.classList.add('btn-primary');
+          } catch { toast('تعذّر تشغيل الصوت.', 'error'); }
+        } else {
+          try { monCtx.close(); } catch {}
+          monCtx = null; state.monitorOn = false;
+          e.currentTarget.textContent = 'صوت المراقبة'; e.currentTarget.classList.remove('btn-primary');
+        }
+      });
+
+      // Spectrum & Waterfall
+      const specCanvas = document.getElementById('specCanvas'), specCtx = specCanvas.getContext('2d');
+      const wfCanvas = document.getElementById('wfCanvas'), wfCtx = wfCanvas.getContext('2d');
+      let wfImg = null, tick = 0;
+      const BINS = 220, bins = new Float32Array(BINS);
+
+      function resizeSpec() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        specCanvas.width = Math.floor((specCanvas.clientWidth || 340) * dpr);
+        specCanvas.height = Math.floor((specCanvas.clientHeight || 175) * dpr);
+        specCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        wfCanvas.width = Math.floor(wfCanvas.clientWidth || 340);
+        wfCanvas.height = Math.floor(wfCanvas.clientHeight || 125);
+        wfImg = wfCtx.createImageData(wfCanvas.width, wfCanvas.height);
+      }
+
+      const tuneAt = (cv, x) => {
+        const r = cv.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (x - r.left) / r.width));
+        state.freq = Math.min(state.band.max, Math.max(state.band.min, (state.freq - state.band.span / 2) + ratio * state.band.span));
+        updateTuner();
+      };
+      specCanvas.addEventListener('click', e => tuneAt(specCanvas, e.clientX));
+      wfCanvas.addEventListener('click', e => tuneAt(wfCanvas, e.clientX));
+
+      function wfRgb(t, light) {
+        t = Math.max(0, Math.min(1, t));
+        if (light) {
+          if (t < 0.4) return [226 - t * 200, 232 - t * 100, 240 - t * 20];
+          if (t < 0.75) return [146 - (t - 0.4) * 260, 192 - (t - 0.4) * 80, 232 - (t - 0.4) * 320];
+          return [55 + (t - 0.75) * 680, 164 - (t - 0.75) * 340, 120 - (t - 0.75) * 320];
+        }
+        if (t < 0.25) return [10 + t * 32, 16 + t * 160, 34 + t * 340];
+        if (t < 0.55) return [18 + (t - 0.25) * 66, 56 + (t - 0.25) * 460, 119 + (t - 0.25) * 260];
+        if (t < 0.8) return [38 + (t - 0.55) * 820, 194 - (t - 0.55) * 100, 197 - (t - 0.55) * 660];
+        return [243 + (t - 0.8) * 60, 169 - (t - 0.8) * 580, 32];
+      }
+
+      function drawSpectrum() {
+        if (state.autoScan && tick % 12 === 0) {
+          state.freq += state.scanDir * (state.band.span * 0.12);
+          if (state.freq >= state.band.max) { state.freq = state.band.max; state.scanDir = -1; }
+          if (state.freq <= state.band.min) { state.freq = state.band.min; state.scanDir = 1; }
+          updateTuner();
+        }
+        const span = state.band.span, f0 = state.freq - span / 2, boost = (state.gain - 30) * 0.45;
+        let centerDb = -108 + boost;
+        for (let i = 0; i < BINS; i++) {
+          const f = f0 + (i / (BINS - 1)) * span;
+          let db = -108 + boost + (Math.random() - 0.5) * 6;
+          for (const s of state.band.signals) {
+            const d = Math.abs(f - s.freq), sig = Math.max(s.bw * 0.55, span * 0.009);
+            if (d < sig * 4.2) {
+              const p = s.mod === 'ADS-B' ? (0.55 + 0.45 * Math.abs(Math.sin(tick * 0.4 + i * 0.1))) : (0.85 + 0.15 * Math.sin(tick * 0.12 + s.freq));
+              db = Math.max(db, -108 + boost + s.power * p * Math.exp(-(d * d) / (2 * sig * sig)));
+            }
+          }
+          bins[i] = bins[i] ? bins[i] * 0.55 + db * 0.45 : db;
+          if (Math.abs(i - BINS / 2) <= 2) centerDb = Math.max(centerDb, bins[i]);
+        }
+
+        const clamped = Math.max(-120, Math.min(-30, centerDb));
+        const pct = ((clamped + 120) / 90) * 100;
+        const sUnit = clamped <= -73 ? `S${Math.max(1, Math.min(9, Math.round((clamped + 127) / 6)))}` : `S9+${Math.round(clamped + 73)}`;
+        const snr = Math.max(0, Math.round(clamped - (-105 + boost)));
+        document.getElementById('sMeterText').textContent = `${sUnit} (${Math.round(clamped)} dBm)`;
+        document.getElementById('sMeterBar').style.width = `${pct.toFixed(0)}%`;
+        document.getElementById('snrText').textContent = `SNR: +${snr} dB`;
+
+        if (state.monitorOn && monCtx && monGain && monToneG) {
+          const open = clamped > state.sq;
+          monGain.gain.setTargetAtTime(open ? 0.04 : 0.004, monCtx.currentTime, 0.05);
+          monToneG.gain.setTargetAtTime((open && snr > 12) ? 0.015 : 0, monCtx.currentTime, 0.05);
+        }
+
+        if (state.tab !== 'spectrum') return;
+        const p = palette(), w = specCanvas.clientWidth || 340, h = specCanvas.clientHeight || 175;
+        specCtx.fillStyle = p.content; specCtx.fillRect(0, 0, w, h);
+        specCtx.strokeStyle = p.border; specCtx.lineWidth = 0.6; specCtx.font = '11px monospace'; specCtx.fillStyle = p.muted;
+        for (let db = -110; db <= -40; db += 20) {
+          const y = h - ((db + 120) / 90) * (h - 22) - 18;
+          specCtx.beginPath(); specCtx.moveTo(0, y); specCtx.lineTo(w, y); specCtx.stroke();
+          specCtx.fillText(`${db}`, 5, y - 3);
+        }
+        // Squelch line
+        const sy = h - ((state.sq + 120) / 90) * (h - 22) - 18;
+        specCtx.save(); specCtx.setLineDash([4, 4]); specCtx.strokeStyle = p.warning; specCtx.beginPath(); specCtx.moveTo(0, sy); specCtx.lineTo(w, sy); specCtx.stroke(); specCtx.restore();
+        // Center cursor
+        specCtx.strokeStyle = p.primary; specCtx.lineWidth = 1.4;
+        specCtx.beginPath(); specCtx.moveTo(w / 2, 0); specCtx.lineTo(w / 2, h - 18); specCtx.stroke();
+        // Curve
+        specCtx.beginPath();
+        for (let i = 0; i < BINS; i++) {
+          const x = (i / (BINS - 1)) * w;
+          const y = h - Math.max(0, Math.min(1, (bins[i] + 120) / 90)) * (h - 22) - 18;
+          if (i === 0) specCtx.moveTo(x, y); else specCtx.lineTo(x, y);
+        }
+        specCtx.strokeStyle = p.primary; specCtx.lineWidth = 1.8; specCtx.stroke();
+        specCtx.textAlign = 'center'; specCtx.fillStyle = p.muted;
+        for (let t = 0; t < 5; t++) {
+          const fr = (t + 0.5) / 5;
+          specCtx.fillText((f0 + fr * span).toFixed(2), fr * w, h - 4);
+        }
+        specCtx.textAlign = 'left';
+
+        if (wfImg && wfCanvas.width > 0 && wfCanvas.height > 1) {
+          const ww = wfCanvas.width, wh = wfCanvas.height, d = wfImg.data;
+          d.copyWithin(ww * 4, 0, (wh - 1) * ww * 4);
+          for (let x = 0; x < ww; x++) {
+            const bi = Math.min(BINS - 1, Math.floor((x / ww) * BINS));
+            const [r, g, b] = wfRgb((bins[bi] + 115) / 72, p.light);
+            const idx = x * 4; d[idx] = r; d[idx + 1] = g; d[idx + 2] = b; d[idx + 3] = 255;
+          }
+          wfCtx.putImageData(wfImg, 0, 0);
+        }
+      }
+
+      // Radar
+      const radarCanvas = document.getElementById('radarCanvas'), radarCtx = radarCanvas.getContext('2d');
+      let sweep = 0;
+      function seedAc() {
+        const c = state.center;
+        state.aircraft = [
+          { hex: '0A003A', flight: 'DAH1024', type: 'A330 • ALG→ORY', lat: c.lat + 0.42, lon: c.lon + 0.28, alt: 24500, gs: 412, track: 18, squawk: '2412', rssi: -11.4 },
+          { hex: '0A004F', flight: 'DAH2006', type: 'B738 • ALG→MRS', lat: c.lat + 0.85, lon: c.lon + 0.65, alt: 33000, gs: 448, track: 35, squawk: '4105', rssi: -16.8 },
+          { hex: '394A01', flight: 'AFR1584', type: 'A320 • CDG→ALG', lat: c.lat + 0.62, lon: c.lon - 0.35, alt: 14200, gs: 318, track: 152, squawk: '5211', rssi: -13.1 },
+          { hex: '02011B', flight: 'RAM412', type: 'E190 • CMN→TUN', lat: c.lat - 0.28, lon: c.lon - 0.92, alt: 36000, gs: 465, track: 84, squawk: '3340', rssi: -19.2 },
+          { hex: '02A184', flight: 'TUN621', type: 'A320 • TUN→ORN', lat: c.lat - 0.48, lon: c.lon + 0.78, alt: 31000, gs: 432, track: 266, squawk: '1124', rssi: -18.5 },
+          { hex: '4BA90C', flight: 'THY652', type: 'B38M • IST→ALG', lat: c.lat + 0.12, lon: c.lon + 1.18, alt: 21500, gs: 364, track: 259, squawk: '7023', rssi: -15.6 },
+        ];
+        state.selIcao = state.aircraft[0].hex;
+        state.radarReal = false;
+        document.getElementById('radarBadge').textContent = '1090 MHz • SIM';
+        renderAc(); renderSelAc();
+      }
+      const havKm = (a, b, c, d) => {
+        const R = 6371, dl = (c - a) * Math.PI / 180, dn = (d - b) * Math.PI / 180;
+        const x = Math.sin(dl / 2) ** 2 + Math.cos(a * Math.PI / 180) * Math.cos(c * Math.PI / 180) * Math.sin(dn / 2) ** 2;
+        return R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+      };
+      function acXY(ac, size) {
+        const c = state.center, dy = (ac.lat - c.lat) * 111.32, dx = (ac.lon - c.lon) * 111.32 * Math.cos(c.lat * Math.PI / 180);
+        const R = size / 2 - 22;
+        return { x: size / 2 + (dx / state.rangeKm) * R, y: size / 2 - (dy / state.rangeKm) * R, dist: Math.hypot(dx, dy) };
+      }
+      function resizeRadar() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const sz = radarCanvas.clientWidth || 320;
+        radarCanvas.width = Math.floor(sz * dpr); radarCanvas.height = Math.floor(sz * dpr);
+        radarCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      function stepAc() {
+        if (state.radarPaused || state.radarReal) return;
+        for (const ac of state.aircraft) {
+          const d = (ac.gs * 1.852 / 3600) * 0.7;
+          const r = ac.track * Math.PI / 180;
+          ac.lat += Math.cos(r) * d / 111.32;
+          ac.lon += Math.sin(r) * d / (111.32 * Math.cos(state.center.lat * Math.PI / 180));
+          if (havKm(state.center.lat, state.center.lon, ac.lat, ac.lon) > state.rangeKm * 1.05) ac.track = (ac.track + 180) % 360;
+        }
+        if (tick % 14 === 0 && state.aircraft.length) {
+          const ac = state.aircraft[Math.floor(Math.random() * state.aircraft.length)];
+          const tail = Array.from({ length: 12 }, () => Math.floor(Math.random() * 16).toString(16).toUpperCase()).join('');
+          state.frames.unshift(`${new Date().toLocaleTimeString('en-GB', { hour12: false })} DF17 8D${ac.hex}58${tail} (${ac.flight})`);
+          if (state.frames.length > 20) state.frames.pop();
+          if (state.tab === 'radar') document.getElementById('frameLog').innerHTML = state.frames.map(f => `<div>${f}</div>`).join('');
+        }
+      }
+      function drawRadar() {
+        if (state.tab !== 'radar') return;
+        const sz = radarCanvas.clientWidth || 320, cx = sz / 2, cy = sz / 2, R = sz / 2 - 22, p = palette();
+        radarCtx.clearRect(0, 0, sz, sz);
+        radarCtx.fillStyle = p.content; radarCtx.beginPath(); radarCtx.arc(cx, cy, R, 0, Math.PI * 2); radarCtx.fill();
+        radarCtx.strokeStyle = p.border; radarCtx.lineWidth = 1; radarCtx.font = '11px monospace'; radarCtx.fillStyle = p.muted;
+        for (let k = 1; k <= 4; k++) {
+          const r = R * k / 4; radarCtx.beginPath(); radarCtx.arc(cx, cy, r, 0, Math.PI * 2); radarCtx.stroke();
+          radarCtx.fillText(`${Math.round(state.rangeKm * k / 4)}km`, cx + 4, cy - r + 12);
+        }
+        radarCtx.beginPath(); radarCtx.moveTo(cx - R, cy); radarCtx.lineTo(cx + R, cy); radarCtx.moveTo(cx, cy - R); radarCtx.lineTo(cx, cy + R); radarCtx.stroke();
+        radarCtx.textAlign = 'center';
+        radarCtx.fillText('N', cx, cy - R - 6); radarCtx.fillText('S', cx, cy + R + 13);
+        radarCtx.fillText('E', cx + R + 10, cy + 4); radarCtx.fillText('W', cx - R - 10, cy + 4);
+        radarCtx.textAlign = 'left';
+
+        if (!state.radarPaused) sweep = (sweep + 0.05) % (Math.PI * 2);
+        radarCtx.save(); radarCtx.translate(cx, cy); radarCtx.rotate(sweep);
+        radarCtx.beginPath(); radarCtx.moveTo(0, 0); radarCtx.arc(0, 0, R, -0.35, 0); radarCtx.closePath();
+        radarCtx.fillStyle = p.success; radarCtx.globalAlpha = 0.14; radarCtx.fill();
+        radarCtx.globalAlpha = 0.8; radarCtx.strokeStyle = p.success; radarCtx.beginPath(); radarCtx.moveTo(0, 0); radarCtx.lineTo(R, 0); radarCtx.stroke();
+        radarCtx.restore();
+
+        let count = 0;
+        for (const ac of state.aircraft) {
+          const { x, y, dist } = acXY(ac, sz);
+          if (dist > state.rangeKm * 1.08) continue;
+          count++;
+          const sel = ac.hex === state.selIcao;
+          radarCtx.save(); radarCtx.translate(x, y); radarCtx.rotate(ac.track * Math.PI / 180);
+          radarCtx.fillStyle = sel ? p.warning : p.primary;
+          radarCtx.beginPath(); radarCtx.moveTo(0, -7); radarCtx.lineTo(5.5, 5); radarCtx.lineTo(0, 2); radarCtx.lineTo(-5.5, 5); radarCtx.closePath(); radarCtx.fill();
+          radarCtx.restore();
+          radarCtx.font = '11px monospace'; radarCtx.fillStyle = sel ? p.warning : p.fg;
+          radarCtx.fillText(ac.flight || ac.hex, x + 8, y - 4);
+        }
+        document.getElementById('acCount').textContent = `${count} tracks`;
+      }
+      radarCanvas.addEventListener('click', e => {
+        const r = radarCanvas.getBoundingClientRect(), cx = e.clientX - r.left, cy = e.clientY - r.top;
+        let best = null, minD = 28;
+        for (const ac of state.aircraft) { const pos = acXY(ac, r.width); const d = Math.hypot(pos.x - cx, pos.y - cy); if (d < minD) { minD = d; best = ac; } }
+        if (best) { state.selIcao = best.hex; renderSelAc(); renderAc(); }
+      });
+      function renderSelAc() {
+        const ac = state.aircraft.find(x => x.hex === state.selIcao);
+        if (!ac) return;
+        const dist = havKm(state.center.lat, state.center.lon, ac.lat, ac.lon);
+        document.getElementById('selFlight').textContent = ac.flight || '—';
+        document.getElementById('selHex').textContent = ac.hex;
+        document.getElementById('selAlt').textContent = `${Math.round(ac.alt)} ft`;
+        document.getElementById('selGs').textContent = `${Math.round(ac.gs)} kts`;
+        document.getElementById('selTrk').textContent = `${Math.round(ac.track)}°`;
+        document.getElementById('selDist').textContent = `${dist.toFixed(1)} km / ${ac.rssi}`;
+        document.getElementById('selType').textContent = ac.type || 'ADS-B';
+        document.getElementById('selSq').textContent = ac.squawk || '—';
+        document.getElementById('selPos').textContent = `${ac.lat.toFixed(4)}°N, ${ac.lon.toFixed(4)}°E`;
+      }
+      function renderAc() {
+        const q = (document.getElementById('acSearch').value || '').trim().toUpperCase();
+        const tb = document.getElementById('acBody'); tb.innerHTML = '';
+        state.aircraft.filter(a => !q || (a.flight || '').toUpperCase().includes(q) || a.hex.includes(q)).forEach(ac => {
+          const dist = havKm(state.center.lat, state.center.lon, ac.lat, ac.lon);
+          const tr = document.createElement('tr');
+          if (ac.hex === state.selIcao) tr.className = 'selected';
+          tr.innerHTML = `<td class="mono bold" style="color:var(--primary);">${ac.flight}</td><td class="mono">${ac.hex}</td><td class="mono">${Math.round(ac.alt)} ft</td><td class="mono">${Math.round(ac.gs)} kt</td><td class="mono">${Math.round(ac.track)}°</td><td class="mono">${dist.toFixed(1)} km</td><td class="mono">${ac.squawk || '—'}</td>`;
+          tr.addEventListener('click', () => { state.selIcao = ac.hex; renderSelAc(); renderAc(); });
+          tb.appendChild(tr);
+        });
+      }
+      document.getElementById('acSearch').addEventListener('input', renderAc);
+      document.getElementById('radarCenter').addEventListener('change', e => { state.center = CENTERS[e.target.value]; if (!state.radarReal) seedAc(); });
+      document.getElementById('radarRange').addEventListener('change', e => state.rangeKm = +e.target.value);
+      document.getElementById('btnRadarPause').addEventListener('click', e => { state.radarPaused = !state.radarPaused; e.currentTarget.textContent = state.radarPaused ? 'استئناف' : 'إيقاف'; });
+      document.getElementById('btnLogAc').addEventListener('click', () => {
+        const ac = state.aircraft.find(x => x.hex === state.selIcao);
+        if (ac) { addLog('طائرة', ac.hex, `${ac.flight} • ${Math.round(ac.alt)} ft`); toast(`تم حفظ الطائرة ${ac.flight}`, 'success'); }
+      });
+      document.getElementById('btnToggleJson').addEventListener('click', () => document.getElementById('jsonBox').classList.toggle('hidden'));
+      document.getElementById('btnResetSim').addEventListener('click', () => seedAc());
+      document.getElementById('btnApplyJson').addEventListener('click', () => {
+        try {
+          const data = JSON.parse(document.getElementById('jsonInput').value);
+          const list = (data.aircraft || []).filter(a => typeof a.lat === 'number' && typeof a.lon === 'number');
+          if (!list.length) { toast('لم يتم العثور على طائرات بإحداثيات lat/lon.', 'warning'); return; }
+          state.aircraft = list.map(a => ({
+            hex: String(a.hex || 'UNKN').toUpperCase(),
+            flight: String(a.flight || a.hex || '—').trim(),
+            type: 'dump1090',
+            lat: a.lat, lon: a.lon, alt: +(a.alt_baro || a.alt_geom || 0), gs: +(a.gs || 0), track: +(a.track || 0), squawk: a.squawk || '—', rssi: a.rssi != null ? Number(a.rssi).toFixed(1) : '—'
+          }));
+          state.selIcao = state.aircraft[0].hex; state.radarReal = true;
+          document.getElementById('radarBadge').textContent = '1090 MHz • JSON';
+          document.getElementById('jsonBox').classList.add('hidden');
+          renderSelAc(); renderAc(); addLog('ADS-B', 'JSON', `استيراد ${state.aircraft.length} طائرة`);
+          toast(`تم تحميل ${state.aircraft.length} طائرة حقيقية!`, 'success');
+        } catch { toast('صيغة JSON غير صالحة.', 'error'); }
+      });
+
+      // Local Audio Recorder
+      const audioCanvas = document.getElementById('audioCanvas'), aCtx = audioCanvas.getContext('2d');
+      let rCtx = null, rStream = null, rAnalyser = null, rGain = null, mr = null, chunks = [], rStart = 0, rTimer = null, rPaused = false, rElapsed = 0;
+
+      function resizeAudio() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        audioCanvas.width = Math.floor((audioCanvas.clientWidth || 340) * dpr);
+        audioCanvas.height = Math.floor((audioCanvas.clientHeight || 130) * dpr);
+        aCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      document.getElementById('recGain').addEventListener('input', e => {
+        const v = +e.target.value; document.getElementById('recGainVal').textContent = v.toFixed(1) + 'x';
+        if (rGain) rGain.gain.value = v;
+      });
+      const fmtDur = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+      function saveRec(blob, sec, fallbackTitle) {
+        const item = {
+          id: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          title: document.getElementById('recTitle').value.trim() || fallbackTitle,
+          freq: document.getElementById('recFreq').value.trim() || '—',
+          mode: document.getElementById('recMode').value,
+          cat: document.getElementById('recCat').value,
+          notes: document.getElementById('recNotes').value.trim(),
+          dur: sec, size: blob.size, blob, mime: blob.type || 'audio/webm',
+          url: URL.createObjectURL(blob),
+          time: new Date().toLocaleString('ar-DZ'),
+        };
+        state.recordings.unshift(item);
+        document.getElementById('libCount').textContent = state.recordings.length;
+        addLog('تسجيل', item.freq, `${item.title} (${fmtDur(sec)})`);
+        renderRecs();
+        toast(`تم حفظ "${item.title}" في المكتبة.`, 'success');
+      }
+
+      function saveFileSmart(filename, mime, blobOrText) {
+        const blob = blobOrText instanceof Blob ? blobOrText : new Blob([blobOrText], { type: mime });
+        if (hasBridge() && typeof window.AndroidBridge.saveBase64File === 'function') {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const b64 = String(reader.result).split(',')[1] || '';
+            const ok = window.AndroidBridge.saveBase64File(filename, mime, b64);
+            toast(ok ? `تم الحفظ في مجلد التنزيلات: ${filename}` : 'تعذّر حفظ الملف في التنزيلات.', ok ? 'success' : 'error');
+          };
+          reader.readAsDataURL(blob);
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function cleanupRec() {
+        clearInterval(rTimer);
+        try { if (rStream) rStream.getTracks().forEach(t => t.stop()); } catch {}
+        try { if (rCtx) rCtx.close(); } catch {}
+        rStream = null; rCtx = null; rAnalyser = null; rGain = null; mr = null; rPaused = false; rElapsed = 0;
+        document.getElementById('btnRecStart').disabled = false;
+        document.getElementById('btnRecPause').disabled = true;
+        document.getElementById('btnRecStop').disabled = true;
+        document.getElementById('btnRecPause').textContent = 'إيقاف مؤقت';
+        document.getElementById('lvlBar').style.width = '0%';
+        document.getElementById('lvlText').textContent = '-∞ dB';
+      }
+
+      document.getElementById('btnRecStart').addEventListener('click', async () => {
+        if (hasBridge() && typeof window.AndroidBridge.requestAudioPermission === 'function') {
+          window.AndroidBridge.requestAudioPermission();
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          toast('الميكروفون غير متاح. يمكنك إنشاء عينة WAV تجريبية أو اختيار ملف صوتي.', 'warning');
+          return;
+        }
+        try {
+          rStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          rCtx = new (window.AudioContext || window.webkitAudioContext)();
+          let tail = rCtx.createMediaStreamSource(rStream);
+          if (document.getElementById('chkHighpass').checked) {
+            const hp = rCtx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 80; tail.connect(hp); tail = hp;
+          }
+          if (document.getElementById('chkBandpass').checked) {
+            const hp2 = rCtx.createBiquadFilter(); hp2.type = 'highpass'; hp2.frequency.value = 300;
+            const lp = rCtx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3400;
+            tail.connect(hp2); hp2.connect(lp); tail = lp;
+          }
+          rGain = rCtx.createGain(); rGain.gain.value = +document.getElementById('recGain').value;
+          rAnalyser = rCtx.createAnalyser(); rAnalyser.fftSize = 256;
+          const dest = rCtx.createMediaStreamDestination();
+          tail.connect(rGain); rGain.connect(rAnalyser); rGain.connect(dest);
+          chunks = []; mr = new MediaRecorder(dest.stream);
+          mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+          mr.onstop = () => {
+            saveRec(new Blob(chunks, { type: mr?.mimeType || 'audio/webm' }), Math.max(1, rElapsed / 1000), 'تسجيل ميكروفون');
+            cleanupRec();
+          };
+          mr.start(250);
+          rStart = Date.now();
+          rTimer = setInterval(() => {
+            if (!rPaused) { rElapsed = Date.now() - rStart; document.getElementById('recTimer').textContent = fmtDur(rElapsed / 1000); }
+          }, 200);
+          document.getElementById('btnRecStart').disabled = true;
+          document.getElementById('btnRecPause').disabled = false;
+          document.getElementById('btnRecStop').disabled = false;
+          toast('بدأ التسجيل من الميكروفون.', 'success');
+        } catch {
+          cleanupRec();
+          toast('اسمح للتطبيق بصلاحية الميكروفون ثم أعد المحاولة.', 'warning');
+        }
+      });
+      document.getElementById('btnRecPause').addEventListener('click', e => {
+        if (!mr) return;
+        if (!rPaused) { mr.pause(); rPaused = true; e.currentTarget.textContent = 'استئناف'; }
+        else { rStart = Date.now() - rElapsed; mr.resume(); rPaused = false; e.currentTarget.textContent = 'إيقاف مؤقت'; }
+      });
+      document.getElementById('btnRecStop').addEventListener('click', () => { if (mr && mr.state !== 'inactive') mr.stop(); });
+
+      function demoWav(sec = 3) {
+        const sr = 22050, n = sr * sec, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+        const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+        ws(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); ws(8, 'WAVE'); ws(12, 'fmt ');
+        v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+        v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+        ws(36, 'data'); v.setUint32(40, n * 2, true);
+        for (let i = 0; i < n; i++) {
+          const t = i / sr;
+          let s = (Math.random() * 2 - 1) * 0.04;
+          if (t > 0.2 && t < 0.45) s += Math.sin(2 * Math.PI * 1000 * t) * 0.22;
+          if (t > 0.7 && t < 2.2) s += Math.sin(2 * Math.PI * (440 + Math.sin(t * 9) * 110) * t) * 0.16;
+          if (t > 2.4 && t < 2.65) s += Math.sin(2 * Math.PI * 1320 * t) * 0.22;
+          v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, s)) * 0x7fff, true);
+        }
+        return new Blob([buf], { type: 'audio/wav' });
+      }
+      document.getElementById('btnDemoWav').addEventListener('click', () => saveRec(demoWav(3), 3, 'عينة راديو تجريبية'));
+      document.getElementById('fileInput').addEventListener('change', e => {
+        const f = e.target.files && e.target.files[0]; if (f) saveRec(f, 0, f.name); e.target.value = '';
+      });
+
+      function drawAudio() {
+        if (state.tab !== 'recorder') return;
+        const w = audioCanvas.clientWidth || 340, h = audioCanvas.clientHeight || 130, p = palette();
+        aCtx.fillStyle = p.content; aCtx.fillRect(0, 0, w, h);
+        aCtx.strokeStyle = p.border; aCtx.beginPath(); aCtx.moveTo(0, h / 2); aCtx.lineTo(w, h / 2); aCtx.stroke();
+        if (rAnalyser && !rPaused) {
+          const data = new Uint8Array(rAnalyser.frequencyBinCount); rAnalyser.getByteTimeDomainData(data);
+          let sum = 0; aCtx.strokeStyle = p.primary; aCtx.lineWidth = 2; aCtx.beginPath();
+          for (let i = 0; i < data.length; i++) {
+            const val = (data[i] - 128) / 128; sum += val * val;
+            const x = (i / (data.length - 1)) * w, y = h / 2 + val * (h * 0.42);
+            if (i === 0) aCtx.moveTo(x, y); else aCtx.lineTo(x, y);
+          }
+          aCtx.stroke();
+          const rms = Math.sqrt(sum / data.length), db = rms > 0.0001 ? 20 * Math.log10(rms) : -90;
+          document.getElementById('lvlBar').style.width = `${Math.min(100, Math.max(0, (db + 60) * 1.8))}%`;
+          document.getElementById('lvlText').textContent = `${db.toFixed(1)} dB`;
+        } else {
+          aCtx.strokeStyle = p.muted; aCtx.globalAlpha = 0.5; aCtx.lineWidth = 1.5; aCtx.beginPath();
+          for (let x = 0; x < w; x += 4) { const y = h / 2 + Math.sin(x * 0.035 + tick * 0.08) * 6; if (x === 0) aCtx.moveTo(x, y); else aCtx.lineTo(x, y); }
+          aCtx.stroke(); aCtx.globalAlpha = 1;
+        }
+      }
+
+      // Library
+      function renderRecs() {
+        const el = document.getElementById('recList');
+        const q = (document.getElementById('libSearch').value || '').trim().toLowerCase();
+        const c = document.getElementById('libCat').value;
+        const list = state.recordings.filter(r => (c === 'all' || r.cat === c) && (!q || r.title.toLowerCase().includes(q) || r.freq.includes(q)));
+        el.innerHTML = '';
+        if (!list.length) { el.innerHTML = '<div class="subcard small muted" style="text-align:center;padding:18px;">لا توجد تسجيلات بعد. انتقل لتبويب «تسجيل الصوت» للتجربة.</div>'; return; }
+        list.forEach(r => {
+          const ext = r.mime.includes('wav') ? 'wav' : r.mime.includes('mp3') ? 'mp3' : 'webm';
+          const safeName = `${r.title.replace(/[^\w\u0600-\u06FF-]+/g, '_')}.${ext}`;
+          const div = document.createElement('div');
+          div.className = 'rec-card';
+          div.innerHTML = `<div class="row between"><div><div class="bold">${r.title}</div><div class="small muted"><span class="mono" style="color:var(--primary);">${r.freq} MHz</span> • ${r.mode} • ${r.cat} • ${(r.size / 1024).toFixed(1)} KB</div></div><div class="row"><button type="button" class="btn btn-sm dl-btn">حفظ</button><button type="button" class="btn btn-sm del-btn" style="color:var(--error);">حذف</button></div></div>${r.notes ? `<div class="small muted">${r.notes}</div>` : ''}<audio controls src="${r.url}"></audio>`;
+          div.querySelector('.dl-btn').addEventListener('click', () => saveFileSmart(safeName, r.mime, r.blob));
+          div.querySelector('.del-btn').addEventListener('click', () => {
+            try { URL.revokeObjectURL(r.url); } catch {}
+            state.recordings = state.recordings.filter(x => x.id !== r.id);
+            document.getElementById('libCount').textContent = state.recordings.length;
+            renderRecs();
+          });
+          el.appendChild(div);
+        });
+      }
+      document.getElementById('libSearch').addEventListener('input', renderRecs);
+      document.getElementById('libCat').addEventListener('change', renderRecs);
+
+      function renderLogs() {
+        const tb = document.getElementById('logBody'); tb.innerHTML = '';
+        state.logs.slice(0, 60).forEach(l => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td class="mono muted">${l.time}</td><td>${l.kind}</td><td class="mono" style="color:var(--primary);">${l.ref}</td><td>${l.detail}</td>`;
+          tb.appendChild(tr);
+        });
+      }
+      document.getElementById('btnExpJson').addEventListener('click', () => {
+        saveFileSmart('radio_studio_log.json', 'application/json', JSON.stringify({ bookmarks: state.bookmarks, logs: state.logs, aircraft: state.aircraft }, null, 2));
+      });
+      document.getElementById('btnExpCsv').addEventListener('click', () => {
+        const rows = state.logs.map(l => [l.time, l.kind, l.ref, l.detail].map(x => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\n');
+        saveFileSmart('radio_studio_log.csv', 'text/csv;charset=utf-8', '\uFEFFtime,kind,ref,detail\n' + rows);
+      });
+
+      // Loop
+      let last = 0;
+      function loop(ts) {
+        if (ts - last >= 55) {
+          last = ts; tick++;
+          drawSpectrum();
+          if (tick % 3 === 0) stepAc();
+          drawRadar();
+          if (state.tab === 'radar' && tick % 12 === 0) { renderSelAc(); renderAc(); }
+          drawAudio();
+        }
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener('resize', () => { resizeSpec(); resizeRadar(); resizeAudio(); });
+      renderBands(); updateTuner(); renderSignals(); renderBookmarks(); seedAc(); renderRecs(); renderLogs();
+      resizeSpec(); resizeRadar(); resizeAudio();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

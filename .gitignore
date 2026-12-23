@@ -1,0 +1,8 @@
+build/
+debug.keystore
+*.jks
+*.apk
+.DS_Store
+__pycache__/
+*.pyc
+*.idsig

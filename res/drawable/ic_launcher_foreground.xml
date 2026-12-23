@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer radio arc -->
+    <path
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M31,31a32.5,32.5 0 0,1 46,0" />
+    <path
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M31,77a32.5,32.5 0 0,0 46,0" />
+    <!-- Middle arc -->
+    <path
+        android:strokeColor="#22C55E"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M39,39a21,21 0 0,1 30,0" />
+    <path
+        android:strokeColor="#22C55E"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M39,69a21,21 0 0,0 30,0" />
+    <!-- Center radar dot -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M54,46a8,8 0 1,0 0,16a8,8 0 1,0 0,-16z" />
+    <!-- Side ticks -->
+    <path
+        android:strokeColor="#F59E0B"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:pathData="M24,54h12M72,54h12" />
+</vector>
